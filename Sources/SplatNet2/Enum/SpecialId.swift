@@ -8,9 +8,35 @@
 
 import Foundation
 
-public enum SpecialId: String, Codable, CaseIterable {
-    case splatBombLauncher = "2"
-    case stingRay = "7"
-    case inkjet = "8"
-    case splashdown = "9"
+public enum SpecialId: Int, Codable, CaseIterable {
+    case splatBombLauncher  = 2
+    case stingRay           = 7
+    case inkjet             = 8
+    case splashdown         = 9
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.singleValueContainer()
+        let stringValue = try container.decode(String.self)
+        guard let intValue = Int(stringValue) else {
+            throw DecodingError.typeMismatch(
+                Int.self,
+                .init(
+                    codingPath: container.codingPath,
+                    debugDescription: "Response value could not cast as Int",
+                    underlyingError: nil
+                )
+            )
+        }
+        guard let rawValue = SpecialId(rawValue: intValue) else {
+            throw DecodingError.typeMismatch(
+                BossId.self,
+                .init(
+                    codingPath: container.codingPath,
+                    debugDescription: "Cannot initialize SpecialId from invalid Int value \(intValue)",
+                    underlyingError: nil
+                )
+            )
+        }
+        self = rawValue
+    }
 }
